@@ -40,8 +40,9 @@ AHM 'Data Mentah All'  --IMPORTRANGE A:L-->  MD 'Data Mentah All'  (+ kolom turu
 | `00_Config.gs` | Semua konstanta (ID spreadsheet, nama sheet, sel B1/C1, email PIC, rentang tahun). |
 | `01_SetupSheetStruktur.gs` | (cadangan) membangun ulang sheet `Data Mentah All` & filter `Data Mentah`. |
 | `02_BuatForm.gs` | Membuat Google Form (Ya/Tidak → Bulan, Tahun). |
-| `03_OnFormSubmit.gs` | Saat submit "Ya": tulis Bulan→B1, Tahun→C1. "Tidak": tidak menulis. |
+| `03_OnFormSubmit.gs` | Saat submit "Ya": **arsip dulu** (langkah 1) lalu tulis Bulan→B1, Tahun→C1 (langkah 2). "Tidak": tidak menulis. |
 | `04_EmailPengingat.gs` | Email pengingat tiap tgl 6, 08:00 WIB + fungsi `setupSemua()`. |
+| `05_ArsipRekap.gs` | `arsipkanDashboardKeRekap()`: bekukan achievement bulan berjalan dari `Dashboard` → `Rekap Result All MD` (per section & MD) sebagai angka statik. |
 
 ## Cara pasang (sekali)
 

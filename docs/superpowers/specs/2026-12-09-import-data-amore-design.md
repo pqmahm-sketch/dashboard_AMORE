@@ -154,8 +154,30 @@ sehingga disepakati **mirror hidup (IMPORTRANGE)**, bukan salinan statik.
   `=IF(OR($B$1="",$C$1=""),,IFERROR(FILTER({'Data Mentah All'!$A$2:$K,'Data Mentah All'!$P$2:$P,'Data Mentah All'!$M$2:$M},('Data Mentah All'!$N$2:$N=$B$1)*('Data Mentah All'!$O$2:$O=$C$1)),))`
 - **Struktur sheet dikerjakan via tool & terverifikasi** (Nov 2026 tampil benar, Dashboard terisi).
 - **File Apps Script** final di `apps-script/`: `00_Config`, `01_SetupSheetStruktur` (cadangan),
-  `02_BuatForm`, `03_OnFormSubmit`, `04_EmailPengingat`, `appsscript.json`, `README.md`.
+  `02_BuatForm`, `03_OnFormSubmit`, `04_EmailPengingat`, `05_ArsipRekap`, `appsscript.json`, `README.md`.
   Form & trigger dipasang user dengan menjalankan `setupSemua()`.
+
+### Arsip achievement ke `Rekap Result All MD` (saat ganti periode)
+
+Setiap kali periode (`B1`/`C1`) diganti lewat Form, achievement bulan yang **sedang berjalan**
+harus dibekukan ke sheet `Rekap Result All MD` supaya tidak hilang saat `Data Mentah` berganti
+bulan. Angka tidak dihitung ulang — cukup **disalin dari sheet `Dashboard`**.
+
+Urutan di `03_OnFormSubmit.gs` saat jawaban "Ya":
+1. `arsipkanDashboardKeRekap()` (`05_ArsipRekap.gs`) — baca periode berjalan dari `B1`/`C1`,
+   bentuk label kolom (mis. `Nov-26`), lalu untuk tiap section (OVERALL PROCESS, FLINKOTE,
+   REGULATOR, TIMER, MARKING SELANG, MARKING FB) salin % dari `Dashboard` (kolom E/H/K/N/Q/T)
+   ke kolom bulan yang cocok di Rekap sebagai **angka statik** (nama MD/section sudah sama).
+2. Baru tulis `B1`=Bulan, `C1`=Tahun yang baru.
+
+Mekanisme kolom di Rekap: kolom bulan "frontier" (bulan berjalan) berisi formula
+`=IF(header=Dashboard!B1, Dashboard!…, "-")` yang hidup; arsip membekukannya jadi nilai statik
+sebelum Dashboard pindah bulan. Rekap saat ini punya kolom s/d `Dec-26`; saat masuk tahun baru,
+tambahkan kolom bulan (Jan-27, …) beserta formula serupa agar rantai ini lanjut.
+
+Catatan eksekusi: pengecekan **November 2026 sudah selesai** tetapi tgl 6 sudah lewat, jadi arsip
+Nov-26 + maju ke Des-26 **dikerjakan manual via tool** dan terverifikasi (Nov beku 95.5%,
+Des hidup 100%, growth +4.5%, `Dashboard!B1`="Dec 2026").
 
 ## Verifikasi (definisi selesai)
 

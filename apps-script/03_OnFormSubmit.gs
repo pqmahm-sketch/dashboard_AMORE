@@ -27,10 +27,15 @@ function onFormSubmitHandler(e) {
     }
   }
 
-  // Hanya tulis kalau jawaban "Ya" dan bulan+tahun terisi
+  // Hanya lanjut kalau jawaban "Ya" dan bulan+tahun terisi
   if (jawabGanti.toLowerCase() !== 'ya') return;
   if (bulan === '' || tahun === '') return;
 
+  // LANGKAH 1: arsipkan dulu achievement bulan yang sedang berjalan
+  //            (Dashboard -> Rekap Result All MD) SEBELUM periode diganti.
+  arsipkanDashboardKeRekap();
+
+  // LANGKAH 2: baru update periode di 'Data Mentah'
   var sh = _md().getSheetByName(SHEET_DATA_MENTAH);
   sh.getRange(SEL_BULAN).setValue(Number(bulan));
   sh.getRange(SEL_TAHUN).setValue(Number(tahun));
