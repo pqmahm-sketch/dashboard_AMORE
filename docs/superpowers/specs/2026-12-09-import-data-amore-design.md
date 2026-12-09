@@ -170,14 +170,22 @@ Urutan di `03_OnFormSubmit.gs` saat jawaban "Ya":
    ke kolom bulan yang cocok di Rekap sebagai **angka statik** (nama MD/section sudah sama).
 2. Baru tulis `B1`=Bulan, `C1`=Tahun yang baru.
 
-Mekanisme kolom di Rekap: kolom bulan "frontier" (bulan berjalan) berisi formula
-`=IF(header=Dashboard!B1, Dashboard!…, "-")` yang hidup; arsip membekukannya jadi nilai statik
-sebelum Dashboard pindah bulan. Rekap saat ini punya kolom s/d `Dec-26`; saat masuk tahun baru,
-tambahkan kolom bulan (Jan-27, …) beserta formula serupa agar rantai ini lanjut.
+Mekanisme kolom di Rekap (revisi): bulan yang **sedang berjalan dibiarkan KOSONG** — bukan
+formula hidup. Isinya baru **dibekukan** (disalin statik dari `Dashboard`) oleh
+`arsipkanDashboardKeRekap()` saat bulan itu **ditutup** lewat form, tepat sebelum periode maju.
+Kolom `Gr M vs M-1` memakai `=IF(OR(Nov="",Des=""),"",Des-Nov)` sehingga otomatis kosong
+selama bulan berjalan dan terisi begitu kolom bulannya terisi (sel kosong tidak dihitung 0).
+`arsipkanDashboardKeRekap()` membaca Rekap sampai kolom terakhir (`getLastColumn`), jadi kolom
+bulan tahun baru otomatis ketemu.
+
+Kolom tahun: Rekap kini sudah disiapkan s/d **Dec-27** (12 kolom bulan 2027 + growth, kosong,
+format % mengikuti 2026). Saat masuk tahun berikutnya lagi, tambahkan 12 kolom bulan (Jan-28 …)
++ 1 kolom growth di tiap section dengan pola sama.
 
 Catatan eksekusi: pengecekan **November 2026 sudah selesai** tetapi tgl 6 sudah lewat, jadi arsip
-Nov-26 + maju ke Des-26 **dikerjakan manual via tool** dan terverifikasi (Nov beku 95.5%,
-Des hidup 100%, growth +4.5%, `Dashboard!B1`="Dec 2026").
+Nov-26 + maju ke Des-26 **dikerjakan manual via tool** dan terverifikasi (Nov beku 95.5%).
+**Desember = bulan berjalan → kolomnya dikosongkan**; akan terisi otomatis saat Des ditutup
+(form "Ya") atau diarsipkan manual. `Dashboard!B1` = "Dec 2026".
 
 ## Verifikasi (definisi selesai)
 

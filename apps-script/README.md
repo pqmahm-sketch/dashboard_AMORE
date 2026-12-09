@@ -72,3 +72,7 @@ AHM 'Data Mentah All'  --IMPORTRANGE A:L-->  MD 'Data Mentah All'  (+ kolom turu
 - Kalau ada **Main Dealer / kode baru**, tambahkan barisnya di `Sheet9` (dan `database MD`
   di spreadsheet Master) supaya kolom Region ikut terisi.
 - Timer trigger Apps Script berjalan dalam rentang ±1 jam dari jam yang diset (08:00–09:00).
+- Di `Rekap Result All MD`, **bulan yang sedang berjalan dibiarkan kosong**; angkanya baru
+  dibekukan (disalin dari `Dashboard`) saat bulan itu ditutup lewat form. Kolom bulan sudah
+  disiapkan s/d **Dec-27**. Untuk tahun berikutnya, tambahkan 12 kolom bulan + 1 kolom growth
+  per section dengan pola yang sama (fungsi arsip membaca sampai kolom terakhir otomatis).

@@ -12,14 +12,20 @@
  *    -> dibentuk label kolom, mis. "Nov-26".
  *  - 'Rekap Result All MD' terdiri dari beberapa section (OVERALL PROCESS,
  *    FLINKOTE, REGULATOR, TIMER, MARKING SELANG, MARKING FB). Tiap section
- *    punya baris per MD/Region/Nasional dan kolom bulan Jan-26..Dec-26.
+ *    punya baris per MD/Region/Nasional dan kolom per bulan (Jan-26..Dec-27, dst.).
  *  - Untuk tiap section, nilai % dari 'Dashboard' (kolom E/H/K/N/Q/T) ditulis
  *    sebagai ANGKA STATIK ke kolom bulan yang cocok. Nama MD & nama section
  *    sudah sama di kedua sheet, jadi dicocokkan langsung.
  *
- * Catatan: Rekap saat ini punya kolom s/d Dec-26. Untuk tahun berikutnya,
- * tambahkan kolom bulan baru (mis. Jan-27 ...) di tiap section; kalau kolom
- * bulan target tidak ada, fungsi ini melewatinya dan mencatatnya di log.
+ * Model kolom bulan: bulan yang SEDANG BERJALAN dibiarkan KOSONG; isinya baru
+ * ditulis (dibekukan) oleh fungsi ini saat bulan itu ditutup (form "Ya"),
+ * tepat sebelum periode maju ke bulan berikutnya. Kolom "Gr M vs M-1" otomatis
+ * kosong selama bulan berjalan dan terisi begitu kolom bulannya terisi.
+ *
+ * Catatan: Rekap saat ini punya kolom s/d Dec-27. Untuk tahun berikutnya,
+ * tambahkan 12 kolom bulan baru (Jan-28 ...) + 1 kolom growth di tiap section
+ * (tiru pola 2026/2027); fungsi ini membaca sampai kolom terakhir, jadi kolom
+ * bulan baru otomatis ketemu. Kalau kolom target tak ada, dilewati & dicatat di log.
  */
 
 // Nama section (huruf besar) -> index kolom % pada baris Dashboard (0-based).
@@ -57,7 +63,8 @@ function arsipkanDashboardKeRekap() {
 
   var rekap = ss.getSheetByName('Rekap Result All MD');
   var lastRow = rekap.getLastRow();
-  var disp = rekap.getRange(1, 1, lastRow, 14).getDisplayValues();
+  var lastCol = rekap.getLastColumn(); // ikut melebar tiap tambah kolom tahun baru (Jan-27 dst.)
+  var disp = rekap.getRange(1, 1, lastRow, lastCol).getDisplayValues();
 
   var section = null, monthCol = -1, written = 0, cols = 0, missing = [];
   for (var i = 0; i < disp.length; i++) {
@@ -68,7 +75,7 @@ function arsipkanDashboardKeRekap() {
 
     if (a === 'MD') { // baris header -> cari kolom bulan target
       monthCol = -1;
-      for (var c = 1; c < 14; c++) {
+      for (var c = 1; c < lastCol; c++) {
         if ((disp[i][c] || '').trim() === targetLabel) { monthCol = c; break; }
       }
       if (monthCol >= 0) cols++;
