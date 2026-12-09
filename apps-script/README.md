@@ -1,0 +1,72 @@
+# Apps Script — Otomasi Import Data Dashboard AMORE
+
+Kumpulan script untuk membuat alur import data lebih *seamless*: periode (bulan & tahun)
+yang ditampilkan dashboard ditentukan lewat sebuah Google Form, dan ada email pengingat
+bulanan untuk PIC.
+
+Rancangan lengkap ada di `../docs/superpowers/specs/2026-12-09-import-data-amore-design.md`.
+
+## Alur data
+
+```
+AHM 'Data Mentah All'  --IMPORTRANGE A:L-->  MD 'Data Mentah All'  (+ kolom turunan M/N/O)
+                                                      |
+                                   FILTER: Bulan Claim = B1  &  Tahun Claim = C1
+                                                      v
+                                             MD 'Data Mentah'  -->  Dashboard + dashboard web
+                                                      ^
+                                   Google Form (Ya/Tidak -> Bulan, Tahun) menulis B1 & C1
+```
+
+- **Kolom turunan** di `Data Mentah All` (sisi MD):
+  - `M Region` — dari 3 huruf kode Main Dealer, lookup ke `Sheet9` (format `REGION 1/2/3`).
+  - `N Bulan Claim` — angka bulan dari `No. Claim` (`.../MM/YYYY`); kalau No. Claim kosong, diambil dari `Timestamp`.
+  - `O Tahun Claim` — 4 digit tahun dari `No. Claim`; fallback dari `Timestamp`.
+
+## Status
+
+- **Struktur sheet di spreadsheet MD sudah dipasang** (sheet `Data Mentah All` + IMPORTRANGE +
+  kolom turunan, dan rumus FILTER di `Data Mentah`). File `01_SetupSheetStruktur.gs` hanya
+  cadangan/dokumentasi bila perlu membangun ulang.
+- Yang **masih perlu kamu jalankan**: pembuatan Google Form, trigger submit, dan trigger email
+  (wajib lewat Apps Script — tidak bisa via API biasa).
+
+## Isi file
+
+| File | Fungsi |
+|---|---|
+| `appsscript.json` | Manifest: zona waktu `Asia/Jakarta` + scope izin. |
+| `00_Config.gs` | Semua konstanta (ID spreadsheet, nama sheet, sel B1/C1, email PIC, rentang tahun). |
+| `01_SetupSheetStruktur.gs` | (cadangan) membangun ulang sheet `Data Mentah All` & filter `Data Mentah`. |
+| `02_BuatForm.gs` | Membuat Google Form (Ya/Tidak → Bulan, Tahun). |
+| `03_OnFormSubmit.gs` | Saat submit "Ya": tulis Bulan→B1, Tahun→C1. "Tidak": tidak menulis. |
+| `04_EmailPengingat.gs` | Email pengingat tiap tgl 6, 08:00 WIB + fungsi `setupSemua()`. |
+
+## Cara pasang (sekali)
+
+1. Buka spreadsheet **MD** → menu **Extensions → Apps Script**.
+2. Salin semua file `.gs` di folder ini ke dalam project (dan samakan isi `appsscript.json`
+   lewat Project Settings → centang "Show appsscript.json", atau biarkan zona waktu = Jakarta).
+3. Simpan. Jalankan fungsi **`setupSemua`** (ada di `04_EmailPengingat.gs`).
+   - Saat pertama kali akan diminta **Authorize** — izinkan (akses Spreadsheet, Forms, kirim email).
+   - Fungsi ini: membuat Form, memasang trigger submit, dan memasang trigger email.
+4. Lihat **Executions / Logs** untuk mengambil **URL Form** (atau jalankan `getUrlForm`).
+   Bagikan URL itu ke PIC.
+
+> Kalau mau jalan bertahap: `buatFormPengecekan` → `pasangTriggerFormSubmit` → `pasangTriggerEmailPengingat`.
+
+## Uji cepat
+
+- **Form "Tidak"** → submit → `Data Mentah!B1/C1` tidak berubah.
+- **Form "Ya", Bulan=10, Tahun=2025** → submit → `B1=10`, `C1=2025`, `Data Mentah` & Dashboard berganti ke Okt 2025.
+- **Email**: jalankan `kirimEmailPengingat` manual sekali → cek inbox PIC.
+
+## Catatan
+
+- IMPORTRANGE dari AHM ke MD sudah terotorisasi (spreadsheet MD memang sudah pernah
+  meng-import dari AHM), jadi tidak perlu klik "Allow access" lagi.
+- Jangan mengetik manual di dalam kolom A (IMPORTRANGE) dan kolom M/N/O (ARRAYFORMULA)
+  pada `Data Mentah All`, maupun di `Data Mentah!A4` (FILTER) — bisa memicu `#REF!`.
+- Kalau ada **Main Dealer / kode baru**, tambahkan barisnya di `Sheet9` (dan `database MD`
+  di spreadsheet Master) supaya kolom Region ikut terisi.
+- Timer trigger Apps Script berjalan dalam rentang ±1 jam dari jam yang diset (08:00–09:00).

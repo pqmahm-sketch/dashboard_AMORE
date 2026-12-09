@@ -1,0 +1,57 @@
+/**
+ * 03_OnFormSubmit.gs
+ * ------------------------------------------------------------------
+ * Saat Form disubmit:
+ *   - jika Q1 = "Ya"    -> tulis Bulan ke 'Data Mentah'!B1 dan Tahun ke C1
+ *   - jika Q1 = "Tidak" -> tidak melakukan apa-apa (periode tetap)
+ *
+ * Pasang trigger sekali: pasangTriggerFormSubmit()
+ * ------------------------------------------------------------------
+ */
+
+function onFormSubmitHandler(e) {
+  var items = e.response.getItemResponses();
+  var jawabGanti = '';
+  var bulan = '';
+  var tahun = '';
+
+  for (var i = 0; i < items.length; i++) {
+    var title = String(items[i].getItem().getTitle());
+    var ans = items[i].getResponse();
+    if (title.toLowerCase().indexOf('ganti bulan') > -1) {
+      jawabGanti = String(ans).trim();
+    } else if (title.toLowerCase().indexOf('bulan') === 0) {   // "Bulan (angka)"
+      bulan = ans;
+    } else if (title.toLowerCase().indexOf('tahun') === 0) {   // "Tahun"
+      tahun = ans;
+    }
+  }
+
+  // Hanya tulis kalau jawaban "Ya" dan bulan+tahun terisi
+  if (jawabGanti.toLowerCase() !== 'ya') return;
+  if (bulan === '' || tahun === '') return;
+
+  var sh = _md().getSheetByName(SHEET_DATA_MENTAH);
+  sh.getRange(SEL_BULAN).setValue(Number(bulan));
+  sh.getRange(SEL_TAHUN).setValue(Number(tahun));
+
+  Logger.log('Periode diperbarui -> Bulan ' + bulan + ', Tahun ' + tahun);
+}
+
+/** Pasang (atau pasang ulang) trigger onFormSubmit untuk form yang sudah dibuat. */
+function pasangTriggerFormSubmit() {
+  var formId = _props().getProperty(PROP_FORM_ID);
+  if (!formId) throw new Error('FORM_ID belum ada. Jalankan buatFormPengecekan() dulu.');
+
+  // hapus trigger lama dengan handler yang sama agar tidak dobel
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'onFormSubmitHandler') ScriptApp.deleteTrigger(t);
+  });
+
+  ScriptApp.newTrigger('onFormSubmitHandler')
+    .forForm(FormApp.openById(formId))
+    .onFormSubmit()
+    .create();
+
+  Logger.log('Trigger onFormSubmit terpasang.');
+}

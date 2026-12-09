@@ -140,6 +140,21 @@ Konstanta ID spreadsheet MD & sheet dipusatkan (mis. file `00`/`Config`) agar mu
 - Rentang tahun dropdown (diusulkan 2024–2030).
 - Nama/label kolom A1 (diusulkan "Bulan / Tahun :").
 
+## Catatan implementasi (final — menggantikan rincian di atas bila berbeda)
+
+Setelah konfirmasi tambahan, `Data Mentah All` di AHM ternyata masih aktif terisi tiap hari,
+sehingga disepakati **mirror hidup (IMPORTRANGE)**, bukan salinan statik.
+
+- **MD `Data Mentah All`** (sheet baru): `A1 = IMPORTRANGE(AHM, "Data Mentah All!A1:L")`.
+  Kolom turunan (ARRAYFORMULA): `M=Region`, `N=Bulan Claim`, `O=Tahun Claim`.
+- **MD `Data Mentah`**: `A1`="Bulan / Tahun :", `B1`=Bulan, `C1`=Tahun (diisi Form), `B2` Last Update tetap.
+  Baris 3 header statik 13 kolom. `A4` memakai **FILTER** (bukan QUERY, lebih tahan tipe angka):
+  `=IF(OR($B$1="",$C$1=""),,IFERROR(FILTER('Data Mentah All'!$A$2:$M,('Data Mentah All'!$N$2:$N=$B$1)*('Data Mentah All'!$O$2:$O=$C$1)),))`
+- **Struktur sheet dikerjakan via tool & terverifikasi** (Nov 2026 tampil benar, Dashboard terisi).
+- **File Apps Script** final di `apps-script/`: `00_Config`, `01_SetupSheetStruktur` (cadangan),
+  `02_BuatForm`, `03_OnFormSubmit`, `04_EmailPengingat`, `appsscript.json`, `README.md`.
+  Form & trigger dipasang user dengan menjalankan `setupSemua()`.
+
 ## Verifikasi (definisi selesai)
 
 - `Data Mentah All` di MD punya Bulan/Tahun/Region terisi benar (cek sampel baris No.Claim ada & kosong).
