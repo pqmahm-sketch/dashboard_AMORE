@@ -25,9 +25,10 @@ function setupSemuaSheet() {
 /**
  * Sheet 'Data Mentah All' di MD:
  *  - A1 : IMPORTRANGE A:L dari AHM (mirror hidup, data baru otomatis ikut)
- *  - M  : Region        (dari kode Main Dealer lewat Sheet9)
+ *  - M  : Region        (dari kode Main Dealer lewat Sheet9, format "Region x")
  *  - N  : Bulan Claim   (dari No. Claim; fallback ke bulan Timestamp)
  *  - O  : Tahun Claim   (dari No. Claim; fallback ke tahun Timestamp)
+ *  - P  : No AHASS Fix  (No. AHASS dari No. Claim; fallback ke kolom L asli)
  */
 function setupSheetDataMentahAll() {
   var ss = _md();
@@ -40,12 +41,12 @@ function setupSheetDataMentahAll() {
     '=IMPORTRANGE("' + SPREADSHEET_AHM_ID + '","' + SHEET_DATA_MENTAH_ALL + '!A1:L")'
   );
 
-  sh.getRange('M1:O1').setValues([['Region', 'Bulan Claim', 'Tahun Claim']]);
+  sh.getRange('M1:P1').setValues([['Region', 'Bulan Claim', 'Tahun Claim', 'No AHASS Fix']]);
 
-  // Region: kode 3 huruf di depan Main Dealer -> VLOOKUP ke Sheet9 (format "REGION x")
+  // Region: kode 3 huruf di depan Main Dealer -> VLOOKUP ke Sheet9, dirapikan jadi "Region x"
   sh.getRange('M2').setFormula(
-    '=ARRAYFORMULA(IF($A$2:$A="","",IFNA(VLOOKUP(LEFT($B$2:$B,3),' +
-    SHEET_REGION_LOOKUP + '!$B$4:$C$32,2,0),"")))'
+    '=ARRAYFORMULA(IF($A$2:$A="","",IFNA(PROPER(VLOOKUP(LEFT($B$2:$B,3),' +
+    SHEET_REGION_LOOKUP + '!$B$4:$C$32,2,0)),"")))'
   );
 
   // Bulan Claim: angka bulan dari No. Claim (.../MM/YYYY). Kosong -> dari Timestamp.
@@ -58,6 +59,12 @@ function setupSheetDataMentahAll() {
   sh.getRange('O2').setFormula(
     '=ARRAYFORMULA(IF($A$2:$A="","",IFERROR(VALUE(REGEXEXTRACT($K$2:$K,"(\\d{4})$")),' +
     'IFERROR(YEAR($A$2:$A),IFERROR(YEAR(DATEVALUE($A$2:$A)),"")))))'
+  );
+
+  // No AHASS dari No. Claim (field ke-3: BU/<MD>/<AHASS>/...). Teks, agar 0 di depan utuh.
+  // Kalau No. Claim kosong/tak cocok -> pakai kolom L asli hasil import.
+  sh.getRange('P2').setFormula(
+    '=ARRAYFORMULA(IF($A$2:$A="","",IFERROR(REGEXEXTRACT($K$2:$K,"^[^/]*/[^/]*/([^/]+)/"),$L$2:$L)))'
   );
 }
 
@@ -87,8 +94,10 @@ function setupSheetDataMentahFilter() {
     'No Claim', 'No AHASS', 'Region'
   ]]);
 
+  // Output 13 kolom: A:K (Timestamp..No Claim) + P (No AHASS dari No. Claim) + M (Region)
   sh.getRange('A4').setFormula(
-    "=IF(OR($B$1=\"\",$C$1=\"\"),,IFERROR(FILTER('" + SHEET_DATA_MENTAH_ALL + "'!$A$2:$M," +
+    "=IF(OR($B$1=\"\",$C$1=\"\"),,IFERROR(FILTER({'" + SHEET_DATA_MENTAH_ALL + "'!$A$2:$K,'" +
+    SHEET_DATA_MENTAH_ALL + "'!$P$2:$P,'" + SHEET_DATA_MENTAH_ALL + "'!$M$2:$M}," +
     "('" + SHEET_DATA_MENTAH_ALL + "'!$N$2:$N=$B$1)*('" + SHEET_DATA_MENTAH_ALL + "'!$O$2:$O=$C$1)),))"
   );
 

@@ -146,10 +146,12 @@ Setelah konfirmasi tambahan, `Data Mentah All` di AHM ternyata masih aktif teris
 sehingga disepakati **mirror hidup (IMPORTRANGE)**, bukan salinan statik.
 
 - **MD `Data Mentah All`** (sheet baru): `A1 = IMPORTRANGE(AHM, "Data Mentah All!A1:L")`.
-  Kolom turunan (ARRAYFORMULA): `M=Region`, `N=Bulan Claim`, `O=Tahun Claim`.
+  Kolom turunan (ARRAYFORMULA): `M=Region` (dirapikan `PROPER` → "Region x"), `N=Bulan Claim`,
+  `O=Tahun Claim`, `P=No AHASS Fix` (No. AHASS dari No. Claim sebagai teks; fallback ke kolom L asli).
 - **MD `Data Mentah`**: `A1`="Bulan / Tahun :", `B1`=Bulan, `C1`=Tahun (diisi Form), `B2` Last Update tetap.
-  Baris 3 header statik 13 kolom. `A4` memakai **FILTER** (bukan QUERY, lebih tahan tipe angka):
-  `=IF(OR($B$1="",$C$1=""),,IFERROR(FILTER('Data Mentah All'!$A$2:$M,('Data Mentah All'!$N$2:$N=$B$1)*('Data Mentah All'!$O$2:$O=$C$1)),))`
+  Baris 3 header statik 13 kolom. `A4` memakai **FILTER** atas array rakitan (No AHASS diambil dari P,
+  Region dari M), lebih tahan tipe angka daripada QUERY:
+  `=IF(OR($B$1="",$C$1=""),,IFERROR(FILTER({'Data Mentah All'!$A$2:$K,'Data Mentah All'!$P$2:$P,'Data Mentah All'!$M$2:$M},('Data Mentah All'!$N$2:$N=$B$1)*('Data Mentah All'!$O$2:$O=$C$1)),))`
 - **Struktur sheet dikerjakan via tool & terverifikasi** (Nov 2026 tampil benar, Dashboard terisi).
 - **File Apps Script** final di `apps-script/`: `00_Config`, `01_SetupSheetStruktur` (cadangan),
   `02_BuatForm`, `03_OnFormSubmit`, `04_EmailPengingat`, `appsscript.json`, `README.md`.

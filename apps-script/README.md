@@ -9,7 +9,7 @@ Rancangan lengkap ada di `../docs/superpowers/specs/2026-12-09-import-data-amore
 ## Alur data
 
 ```
-AHM 'Data Mentah All'  --IMPORTRANGE A:L-->  MD 'Data Mentah All'  (+ kolom turunan M/N/O)
+AHM 'Data Mentah All'  --IMPORTRANGE A:L-->  MD 'Data Mentah All'  (+ kolom turunan M/N/O/P)
                                                       |
                                    FILTER: Bulan Claim = B1  &  Tahun Claim = C1
                                                       v
@@ -19,9 +19,10 @@ AHM 'Data Mentah All'  --IMPORTRANGE A:L-->  MD 'Data Mentah All'  (+ kolom turu
 ```
 
 - **Kolom turunan** di `Data Mentah All` (sisi MD):
-  - `M Region` — dari 3 huruf kode Main Dealer, lookup ke `Sheet9` (format `REGION 1/2/3`).
+  - `M Region` — dari 3 huruf kode Main Dealer, lookup ke `Sheet9`, dirapikan jadi `Region 1/2/3`.
   - `N Bulan Claim` — angka bulan dari `No. Claim` (`.../MM/YYYY`); kalau No. Claim kosong, diambil dari `Timestamp`.
   - `O Tahun Claim` — 4 digit tahun dari `No. Claim`; fallback dari `Timestamp`.
+  - `P No AHASS Fix` — No. AHASS (field ke-3 `No. Claim`) sebagai teks (0 di depan utuh); kalau No. Claim kosong, pakai kolom `L` asli. Kolom ini yang dipakai jadi kolom **No AHASS** di `Data Mentah`.
 
 ## Status
 
