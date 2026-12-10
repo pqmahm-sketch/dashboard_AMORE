@@ -25,9 +25,13 @@ function _adaError(teks) {
   return false;
 }
 
+// Array bulan milik file ini sendiri, agar health-check tidak bergantung pada
+// BULAN_ABBR di 05_ArsipRekap.gs (biar tetap jalan walau file itu belum ditempel).
+var _BLN_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 function _labelBulan(bulan, tahun) {
   // mis. 11, 2026 -> "Nov-26" (samakan dgn header kolom di Rekap)
-  return BULAN_ABBR[bulan - 1] + '-' + ('' + tahun).slice(-2);
+  return _BLN_ABBR[bulan - 1] + '-' + ('' + tahun).slice(-2);
 }
 
 /**
@@ -42,6 +46,22 @@ function jalankanHealthCheck() {
   }
 
   var ss = _md();
+
+  // 0) Kelengkapan file/fungsi di project -----------------------------------
+  cek('Kelengkapan script', function (c) {
+    var perlu = ['arsipkanDashboardKeRekap', 'onFormSubmitHandler', 'kirimEmailPengingat',
+                 'buatFormPengecekan', 'setupSemua', 'pasangTriggerHealthCheck'];
+    var hilang = perlu.filter(function (fn) {
+      try { return typeof globalThis[fn] !== 'function'; } catch (e) { return true; }
+    });
+    if (hilang.length) {
+      c('FAIL', 'Fungsi belum ada di project (file .gs belum ditempel/Save): ' + hilang.join(', ') +
+        '. arsipkanDashboardKeRekap ada di 05_ArsipRekap.gs; onFormSubmitHandler di 03; ' +
+        'kirimEmailPengingat/setupSemua di 04; buatFormPengecekan di 02.');
+      return;
+    }
+    c('PASS', 'Semua fungsi inti ada di project.');
+  });
 
   // 1) IMPORTRANGE di 'Data Mentah All'!A1 ------------------------------------
   cek('IMPORTRANGE', function (c) {
@@ -92,7 +112,7 @@ function jalankanHealthCheck() {
     var kodeKosong = {};
     for (var i = 0; i < n; i++) {
       var md = ('' + B[i][0]).trim();
-      if (!md) continue;
+      if (!md || _adaError(md)) continue; // lewati baris Main Dealer kosong / #N/A dari sumber
       if (('' + M[i][0]).trim() === '') kodeKosong[md.substring(0, 3)] = true;
     }
     var list = Object.keys(kodeKosong);
