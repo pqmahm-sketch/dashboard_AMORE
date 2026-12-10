@@ -99,15 +99,46 @@ Kolom bulan (header di baris `MD` tiap section), nilai = **persen statik**:
 
 Header kolom bulan = nilai **tanggal** (tgl 1 bln ybs.) dgn format `mmm-yy` → tampil `Jan-27` dst.
 
-### Model kolom bulan (PENTING)
-- Bulan yang **sedang berjalan** = **KOSONG**. Tidak ada formula hidup.
-- Saat bulan **ditutup** (form "Ya"), `arsipkanDashboardKeRekap()` menyalin % dari `Dashboard`
-  ke kolom bulan itu sebagai **angka statik**, tepat sebelum `B1/C1` maju.
+### Model kolom bulan (PENTING) — LIVE "frontier"
+- Bulan yang **sedang berjalan** (dan semua bulan **masa depan**) memakai **formula frontier hidup**
+  yang mengikuti `Dashboard` secara real-time. Nilainya **provisional / belum final** — wajar bila
+  masih berubah sampai bulan ditutup.
+- Saat bulan **ditutup** (form "Ya"), `arsipkanDashboardKeRekap()` **menimpa** kolom bulan itu dgn
+  **angka statik** dari `Dashboard`, tepat sebelum `B1/C1` maju → nilai akhir **dibekukan**. Setelah
+  itu kolom bulan **berikutnya** otomatis menyala (header-nya mulai cocok dgn `Dashboard!$B$1`).
+- Bulan **lampau yang sudah ditutup** = **angka statik** (hasil arsip). Jangan ditimpa formula.
+
+**Formula frontier (per sel bulan, baris data `r`):**
+```
+=IF(<kolomBulan>$<barisHeaderSection>=Dashboard!$B$1, Dashboard!$<kolDash><barisDash>, "")
+```
+- Header bulan (`M$3`, `M$39`, … / `O$3` dst.) → baris header section **absolut**.
+- `Dashboard!$B$1` = periode aktif, nilai **DATE** (tampil "Dec 2026"); header Rekap juga DATE →
+  perbandingan DATE=DATE valid. Kalau tidak cocok, formula mengembalikan `""` (kosong).
+- `Dashboard!$<kolDash><barisDash>` = kolom Dashboard **absolut** per section, baris **relatif**.
+  Baris data pertama tiap section → `Dashboard` baris **5**, turun 1-1 sampai baris **37** (Nasional).
+
+| Section | Baris data Rekap | Kolom Dashboard | Seed sel pertama (kolom Des-26 `M`) |
+|---|---|---|---|
+| Overall | 4–36 | E | `=IF(M$3=Dashboard!$B$1,Dashboard!$E5,"")` |
+| Flinkote | 40–72 | H | `=IF(M$39=Dashboard!$B$1,Dashboard!$H5,"")` |
+| Regulator | 76–108 | K | `=IF(M$75=Dashboard!$B$1,Dashboard!$K5,"")` |
+| Timer | 112–144 | N | `=IF(M$111=Dashboard!$B$1,Dashboard!$N5,"")` |
+| Marking Selang | 148–180 | Q | `=IF(M$147=Dashboard!$B$1,Dashboard!$Q5,"")` |
+| Marking FB | 184–216 | T | `=IF(M$183=Dashboard!$B$1,Dashboard!$T5,"")` |
+
+**Pasang ulang (maintenance):** tulis seed di sel bulan-pertama tiap section, lalu `copyPaste`
+**PASTE_FORMULA** (a) turun sepanjang kolom bulan itu, dan (b) dari seed ke blok seluruh kolom tahun
+(mis. `O:Z` untuk 2027). Referensi header & baris Dashboard menyesuaikan otomatis (kolom Dashboard
+tetap karena absolut); PASTE_FORMULA tidak mengubah format %. Urutan nama baris Rekap == Dashboard
+`A5:A37` (sudah diverifikasi) sehingga pemetaan berbasis posisi aman.
+
 - Kolom growth = blank-safe (sel kosong TIDAK dihitung 0). Pola untuk 2026 (kolom N, baris r):
   ```
   =IF(OR(L{r}="",M{r}=""),"",M{r}-L{r})
   ```
   Untuk 2027 (kolom AA): `=IF(OR(Y{r}="",Z{r}=""),"",Z{r}-Y{r})`.
+  Growth ikut live: begitu bulan berjalan punya angka, growth-nya terhitung otomatis.
 
 ### Menambah kolom tahun baru (mis. 2028)
 1. `appendDimension` kolom secukupnya (butuh 1 kolom growth ekstra tiap tahun: 12 bulan + 1 growth).
@@ -115,9 +146,12 @@ Header kolom bulan = nilai **tanggal** (tgl 1 bln ybs.) dgn format `mmm-yy` → 
    (per section, baris judul header s/d baris data terakhir) → menyalin format %, warna, border.
 3. Tulis header bulan sebagai **tanggal ISO** (`2028-01-01` … `2028-12-01`) — JANGAN string
    `"Jan-28"` (Sheets salah parse jadi tanggal 2026). Growth header = `Gr M vs M-1`.
-4. Biarkan sel data kosong. Isi growth dgn pola blank-safe (seed baris pertama + PASTE_FORMULA ke bawah).
+4. Isi tiap sel bulan dgn **formula frontier** (lihat tabel seed di atas; seed sel bulan-pertama
+   tahun baru lalu `copyPaste` PASTE_FORMULA ke seluruh blok 12-kolom). Bulan masa depan otomatis
+   tampil kosong sampai jadi bulan berjalan (header belum cocok `Dashboard!$B$1`). Isi growth dgn
+   pola blank-safe (seed baris pertama + PASTE_FORMULA ke bawah).
 5. `arsipkanDashboardKeRekap()` membaca sampai kolom terakhir (`getLastColumn`), jadi kolom baru
-   otomatis ketemu saat bulannya ditutup.
+   otomatis ketemu & dibekukan jadi statik saat bulannya ditutup.
 
 ## Aturan jangan-disentuh
 - Kolom `A` (IMPORTRANGE) & `M/N/O/P` (ARRAYFORMULA) di `Data Mentah All`, dan `Data Mentah!A4`

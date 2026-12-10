@@ -146,7 +146,10 @@ function jalankanHealthCheck() {
     c('PASS', 'Dashboard!B1 = ' + d);
   });
 
-  // 6) Rekap — kolom bulan berjalan ada & masih kosong -----------------------
+  // 6) Rekap — kolom bulan berjalan ada & LIVE (formula frontier) -------------
+  //    Model: bulan berjalan menampilkan angka live dari Dashboard (belum final),
+  //    lalu dibekukan jadi statik saat bulan ditutup. Jadi kolom bulan berjalan
+  //    HARUS terisi & memakai formula (bukan kosong).
   cek('Rekap Result All MD', function (c) {
     var sh = ss.getSheetByName(SHEET_REKAP);
     if (!sh) { c('FAIL', "Sheet '" + SHEET_REKAP + "' tidak ada."); return; }
@@ -160,11 +163,21 @@ function jalankanHealthCheck() {
     var col = -1;
     for (var k = 1; k < lastCol; k++) { if (('' + head[k]).trim() === label) { col = k + 1; break; } }
     if (col === -1) { c('FAIL', 'Kolom bulan "' + label + '" belum ada di Rekap — tambahkan kolom tahun baru.'); return; }
-    // cek kosong di section 1 (baris 4..36)
-    var sampel = sh.getRange(4, col, 33, 1).getValues();
-    var terisi = sampel.filter(function (r) { return r[0] !== '' && r[0] !== null; }).length;
-    if (terisi > 0) { c('WARN', 'Kolom bulan berjalan "' + label + '" sudah terisi ' + terisi + ' sel (seharusnya kosong sampai bulan ditutup).'); return; }
-    c('PASS', 'Kolom bulan berjalan "' + label + '" ada & masih kosong (benar).');
+    // section 1 (baris 4..36): bulan berjalan harus live (formula -> Dashboard) & terisi
+    var rng = sh.getRange(4, col, 33, 1);
+    var fx = rng.getFormulas();
+    var val = rng.getDisplayValues();
+    var pakaiFormula = fx.filter(function (r) { return ('' + r[0]).indexOf('Dashboard') > -1; }).length;
+    var terisi = val.filter(function (r) { return ('' + r[0]).trim() !== '' && !_adaError(r[0]); }).length;
+    if (pakaiFormula === 0) {
+      c('WARN', 'Kolom bulan berjalan "' + label + '" tidak memakai formula live (mungkin ketimpa nilai statik) — angka tidak akan ikut update. Pasang ulang formula frontier lewat /maintain.');
+      return;
+    }
+    if (terisi === 0) {
+      c('WARN', 'Kolom bulan berjalan "' + label + '" formula live ada tapi hasil masih kosong — cek apakah Dashboard sudah punya angka untuk periode ini.');
+      return;
+    }
+    c('PASS', 'Kolom bulan berjalan "' + label + '" live (mengikuti Dashboard), terisi ' + terisi + '/33 baris — belum final, normal.');
   });
 
   // 7) Trigger terpasang -----------------------------------------------------

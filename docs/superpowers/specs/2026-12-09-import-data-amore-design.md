@@ -170,22 +170,31 @@ Urutan di `03_OnFormSubmit.gs` saat jawaban "Ya":
    ke kolom bulan yang cocok di Rekap sebagai **angka statik** (nama MD/section sudah sama).
 2. Baru tulis `B1`=Bulan, `C1`=Tahun yang baru.
 
-Mekanisme kolom di Rekap (revisi): bulan yang **sedang berjalan dibiarkan KOSONG** — bukan
-formula hidup. Isinya baru **dibekukan** (disalin statik dari `Dashboard`) oleh
-`arsipkanDashboardKeRekap()` saat bulan itu **ditutup** lewat form, tepat sebelum periode maju.
-Kolom `Gr M vs M-1` memakai `=IF(OR(Nov="",Des=""),"",Des-Nov)` sehingga otomatis kosong
-selama bulan berjalan dan terisi begitu kolom bulannya terisi (sel kosong tidak dihitung 0).
+Mekanisme kolom di Rekap (revisi final — LIVE "frontier"): bulan yang **sedang berjalan**
+(dan semua bulan **masa depan**) memakai **formula frontier hidup**
+`=IF(<headerBulan>=Dashboard!$B$1, Dashboard!$<kolDash><baris>, "")` sehingga menampilkan angka
+`Dashboard` **real-time** — provisional, **belum final**. Saat bulan **ditutup** lewat form,
+`arsipkanDashboardKeRekap()` **menimpa** kolom itu dengan **angka statik** dari `Dashboard`, tepat
+sebelum periode maju → nilai akhir **dibekukan**; lalu kolom bulan berikutnya menyala sendiri
+(header-nya mulai cocok `Dashboard!$B$1`). Bulan lampau yang sudah ditutup = statik (jangan ditimpa
+formula). Kolom `Gr M vs M-1` memakai `=IF(OR(Nov="",Des=""),"",Des-Nov)` (sel kosong tidak dihitung
+0) sehingga growth ikut live begitu bulan berjalan punya angka. Peta kolom Dashboard per section &
+seed formula lengkap ada di `.claude/amore/formula-kanonik.md`.
 `arsipkanDashboardKeRekap()` membaca Rekap sampai kolom terakhir (`getLastColumn`), jadi kolom
-bulan tahun baru otomatis ketemu.
+bulan tahun baru otomatis ketemu & dibekukan saat ditutup.
 
-Kolom tahun: Rekap kini sudah disiapkan s/d **Dec-27** (12 kolom bulan 2027 + growth, kosong,
-format % mengikuti 2026). Saat masuk tahun berikutnya lagi, tambahkan 12 kolom bulan (Jan-28 …)
-+ 1 kolom growth di tiap section dengan pola sama.
+> **Catatan perubahan keputusan:** sempat direvisi ke model "bulan berjalan dikosongkan", lalu
+> **dikembalikan** ke model LIVE ini atas permintaan user (10-Des-2026): bulan berjalan harus tetap
+> di-update, hanya saja belum final.
+
+Kolom tahun: Rekap sudah disiapkan s/d **Dec-27** (12 kolom bulan 2027 + growth, semua memakai
+formula frontier; bulan masa depan tampil kosong sampai tiba waktunya). Saat masuk tahun berikutnya,
+tambahkan 12 kolom bulan (Jan-28 …) + 1 kolom growth di tiap section lalu isi formula frontier.
 
 Catatan eksekusi: pengecekan **November 2026 sudah selesai** tetapi tgl 6 sudah lewat, jadi arsip
 Nov-26 + maju ke Des-26 **dikerjakan manual via tool** dan terverifikasi (Nov beku 95.5%).
-**Desember = bulan berjalan → kolomnya dikosongkan**; akan terisi otomatis saat Des ditutup
-(form "Ya") atau diarsipkan manual. `Dashboard!B1` = "Dec 2026".
+**Desember = bulan berjalan → kolom M + seluruh 2027 (O:Z) kini formula frontier LIVE** (terverifikasi
+10-Des-2026: mis. Region 2 ikut update 94.0% → 93.6%). `Dashboard!B1` = "Dec 2026".
 
 ## Verifikasi (definisi selesai)
 

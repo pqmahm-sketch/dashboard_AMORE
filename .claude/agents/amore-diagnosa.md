@@ -18,7 +18,7 @@ JANGAN pernah menulis/mengubah sheet (kamu memang tidak diberi tool tulis).
    c. **Region/master data** — baris ber-Main Dealer tetapi kolom `M` (Region) kosong → kumpulkan kode MD (3 huruf depan) yang bermasalah (gejala: kode belum ada di `Sheet9`).
    d. **Data Mentah** — `B1` angka 1–12, `C1` tahun wajar; `A4` masih `=...FILTER...`; `A4` tidak error; hitung jumlah baris hasil filter.
    e. **Dashboard** — `B1` tidak error & tidak kosong.
-   f. **Rekap Result All MD** — dari `B1/C1` bentuk label bulan (mis. `Dec-26`); pastikan ADA kolom header bulan itu di baris 3; pastikan kolom bulan **berjalan masih KOSONG** (baris 4–36); growth tidak menampilkan angka aneh (mis. negatif besar akibat sel kosong dihitung 0).
+   f. **Rekap Result All MD** — dari `B1/C1` bentuk label bulan (mis. `Dec-26`); pastikan ADA kolom header bulan itu di baris 3; pastikan kolom bulan **berjalan = LIVE** — memakai formula frontier (`getFormulas` mengandung `Dashboard`) **dan** terisi angka (baris 4–36). WARN bila ketimpa statik (tak akan update) atau hasil kosong padahal Dashboard berangka. Growth tidak menampilkan angka aneh (mis. negatif besar akibat sel kosong dihitung 0).
    g. **Struktur web** — bila relevan, cek header yang dibaca `data-loader.js` masih cocok dengan output `Data Mentah`.
 
 3. Untuk tiap item beri status **PASS / WARN / FAIL**, sel/range persis, dan gejala singkat.

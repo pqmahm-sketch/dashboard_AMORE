@@ -17,10 +17,11 @@
  *    sebagai ANGKA STATIK ke kolom bulan yang cocok. Nama MD & nama section
  *    sudah sama di kedua sheet, jadi dicocokkan langsung.
  *
- * Model kolom bulan: bulan yang SEDANG BERJALAN dibiarkan KOSONG; isinya baru
- * ditulis (dibekukan) oleh fungsi ini saat bulan itu ditutup (form "Ya"),
- * tepat sebelum periode maju ke bulan berikutnya. Kolom "Gr M vs M-1" otomatis
- * kosong selama bulan berjalan dan terisi begitu kolom bulannya terisi.
+ * Model kolom bulan (LIVE "frontier"): bulan yang SEDANG BERJALAN tampil LIVE
+ * lewat formula frontier (mengikuti 'Dashboard' real-time, belum final). Fungsi
+ * ini MENIMPA kolom itu dgn angka STATIK saat bulan ditutup (form "Ya"), tepat
+ * sebelum periode maju → nilai akhir dibekukan; kolom bulan berikutnya lalu
+ * menyala sendiri. Kolom "Gr M vs M-1" ikut live begitu bulan berjalan berangka.
  *
  * Catatan: Rekap saat ini punya kolom s/d Dec-27. Untuk tahun berikutnya,
  * tambahkan 12 kolom bulan baru (Jan-28 ...) + 1 kolom growth di tiap section
