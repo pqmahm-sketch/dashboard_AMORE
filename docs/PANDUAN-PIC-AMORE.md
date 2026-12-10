@@ -57,6 +57,22 @@ otomatis error yang aman**, dan **menanyakan izin** untuk perbaikan yang berisik
 > bulan yang baru selesai ke sheet `Rekap Result All MD`, lalu pindah ke bulan berikutnya. Kamu tidak
 > perlu menghitung apa pun.
 
+### Penting — bagaimana angka bulan berjalan bekerja (model LIVE)
+
+Di sheet `Rekap Result All MD`, tiap kolom = satu bulan. Cara kerjanya:
+
+- **Bulan yang sedang berjalan** (mis. Desember saat ini): kolomnya **tampil LIVE** — angkanya
+  mengikuti `Dashboard` secara otomatis dan **ikut berubah** setiap ada data baru masuk. Ini **wajar**;
+  angka itu **belum final** (masih berjalan).
+- **Saat bulan ditutup** (kamu jawab **Ya** di Form bulan berikutnya): angka bulan itu **dibekukan**
+  menjadi nilai tetap (statik) — itulah angka final yang tersimpan selamanya.
+- **Bulan yang sudah lewat**: angka **beku (statik)**, tidak berubah lagi.
+- **Bulan yang belum tiba** (masa depan): kolomnya tampak **kosong** dulu, nanti menyala sendiri saat
+  bulannya tiba.
+
+> Ringkas: **berjalan = hidup/berubah (belum final) → ditutup = beku (final)**. Jadi kalau kamu lihat
+> angka bulan berjalan di Rekap berubah-ubah, itu **normal**, bukan error.
+
 ---
 
 ## 5. Cara membaca sheet `Health`
@@ -70,6 +86,24 @@ Buka spreadsheet **MD** → tab **`Health`**. Isinya tabel status:
 | 🔴 Merah | **FAIL** | Ada yang rusak (mis. rumus hilang/terputus) — perlu diperbaiki. |
 
 Kolom **Detail** menjelaskan masalahnya dan di **sel/sheet mana**. Kalau ada WARN/FAIL → lanjut ke bagian 6.
+
+### Arti tiap baris pemeriksaan & tindakan PIC
+
+Health-check memeriksa 8 area. Ini arti tiap baris dan apa yang harus kamu lakukan:
+
+| Baris (Area) | Kalau WARN/FAIL artinya | Tindakan PIC |
+|---|---|---|
+| **Kelengkapan script** | Ada file `.gs` belum ditempel/Save ke Apps Script | Buka **Extensions → Apps Script**, pastikan **semua** file `.gs` (00, 02, 03, 04, 05, 06) ada, lalu **Save**. Uji ulang `jalankanHealthCheck`. |
+| **IMPORTRANGE** | Sambungan AHM→MD putus, atau butuh izin "Allow access" | Buka `Data Mentah All!A1`; kalau muncul tombol **Allow access**, klik. Kalau WARN "A2 kosong" = sumber AHM belum ada data → cukup tunggu. Masih merah → `/maintain`. |
+| **Kolom turunan M/N/O/P** | Rumus Region/Bulan/Tahun tertimpa atau error | `/maintain` → **auto-fix** (asisten pasang ulang rumus; aman). |
+| **Region / master data** | Ada **kode Main Dealer baru** belum terdaftar (kolom Region kosong) | `/maintain` → asisten `amore-masterdata`. **Kamu** tentukan Region-nya, lalu disetujui ditambahkan ke `Sheet9` + ingat sinkron ke `database MD` (Master). |
+| **Data Mentah (filter)** | `B1/C1` kosong (Form belum diisi / jawab "Tidak"), atau FILTER 0 baris, atau `A4` rusak | `B1/C1` kosong = normal kalau belum ganti periode. "0 baris" = cek apakah memang belum ada data bulan itu. `A4` bukan FILTER = `/maintain` auto-fix. |
+| **Dashboard** | `Dashboard!B1` kosong/error | Kosong = `B1/C1` Data Mentah belum diisi (isi Form). Error = `/maintain`. |
+| **Rekap Result All MD** | Kolom bulan berjalan bermasalah | **PASS "live…terisi…belum final, normal" = sehat, tidak usah apa-apa.** WARN "tidak memakai formula live (ketimpa statik)" → `/maintain` pasang ulang formula frontier (biar angka ikut update lagi). WARN "hasil masih kosong" → cek Dashboard sudah ada angka untuk periode ini. FAIL "kolom bulan belum ada" → pergantian tahun, `/maintain` → tambah kolom tahun. |
+| **Trigger** | Trigger (submit/email/health-check) belum terpasang | Buka Apps Script, jalankan **`setupSemua`** (kalau Form belum ada) atau **`pasangTriggerHealthCheck`** (kalau Form sudah ada). Lihat bagian 8. |
+
+> Prinsip gampang: **PASS/hijau → diam saja. WARN/FAIL → `/maintain` dulu.** Yang perlu keputusanmu
+> (Region MD baru, tutup bulan, tambah kolom tahun) akan **ditanyakan** asisten sebelum dikerjakan.
 
 ---
 
@@ -103,6 +137,8 @@ Kolom **Detail** menjelaskan masalahnya dan di **sel/sheet mana**. Kalau ada WAR
 | Email "arsip: kolom bulan tidak ditemukan" | Pergantian tahun, kolom belum ada | `/maintain` → asisten `amore-periode-rekap` (minta izin) |
 | Tanggal 6 terlewat, periode belum pindah | Form belum diisi | Isi Form, atau `/maintain` untuk tutup bulan manual |
 | Email "GAGAL memproses submit form" | Proses ganti periode error | `/maintain` untuk cek & betulkan |
+| Angka bulan berjalan di Rekap berubah-ubah | **Normal** — bulan berjalan tampil live (belum final) | Tidak perlu tindakan |
+| Angka bulan berjalan di Rekap tidak ikut update / terlihat beku padahal belum ditutup | Kolomnya ketimpa nilai statik | `/maintain` → `amore-periode-rekap`: pasang ulang formula frontier |
 
 ---
 
@@ -146,5 +182,8 @@ Beberapa hal **hanya bisa** dijalankan di dalam Google, bukan oleh asisten:
 - **Health-check**: pemeriksaan kesehatan otomatis (tiap tgl 8) → sheet `Health` + email.
 - **Agent / subagent**: "asisten AI" yang mendiagnosa & memperbaiki lewat `/maintain`.
 - **IMPORTRANGE**: rumus yang menarik data dari spreadsheet lain (AHM → MD).
-- **Rekap**: sheet `Rekap Result All MD`, riwayat achievement per bulan (angka beku).
+- **Rekap**: sheet `Rekap Result All MD`, riwayat achievement per bulan. Bulan yang **sudah ditutup** =
+  angka **beku (statik)**; bulan yang **sedang berjalan** = **LIVE** (ikut Dashboard, belum final).
+- **Bulan berjalan / frontier**: kolom bulan yang sedang aktif di Rekap — tampil otomatis dari
+  Dashboard, berubah sampai bulan ditutup, lalu dibekukan.
 - **Periode**: bulan & tahun yang sedang ditampilkan dashboard (sel B1 & C1 di `Data Mentah`).
