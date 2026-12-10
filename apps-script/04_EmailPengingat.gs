@@ -64,5 +64,6 @@ function setupSemua() {
   buatFormPengecekan();
   pasangTriggerFormSubmit();
   pasangTriggerEmailPengingat();
+  pasangTriggerHealthCheck();   // guard otomatis tiap tgl 8
   Logger.log('Setup selesai. URL form: ' + _props().getProperty(PROP_FORM_URL));
 }

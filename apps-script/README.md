@@ -43,6 +43,7 @@ AHM 'Data Mentah All'  --IMPORTRANGE A:L-->  MD 'Data Mentah All'  (+ kolom turu
 | `03_OnFormSubmit.gs` | Saat submit "Ya": **arsip dulu** (langkah 1) lalu tulis Bulan→B1, Tahun→C1 (langkah 2). "Tidak": tidak menulis. |
 | `04_EmailPengingat.gs` | Email pengingat tiap tgl 6, 08:00 WIB + fungsi `setupSemua()`. |
 | `05_ArsipRekap.gs` | `arsipkanDashboardKeRekap()`: bekukan achievement bulan berjalan dari `Dashboard` → `Rekap Result All MD` (per section & MD) sebagai angka statik. |
+| `06_HealthCheck.gs` | **Guard otomatis.** `jalankanHealthCheck()` memeriksa IMPORTRANGE, kolom turunan, Region, FILTER, Dashboard, Rekap, & trigger → tulis sheet `Health` + email alert bila WARN/FAIL. Trigger bulanan tiap **tgl 8** via `pasangTriggerHealthCheck()`. |
 
 ## Cara pasang (sekali)
 
@@ -51,17 +52,32 @@ AHM 'Data Mentah All'  --IMPORTRANGE A:L-->  MD 'Data Mentah All'  (+ kolom turu
    lewat Project Settings → centang "Show appsscript.json", atau biarkan zona waktu = Jakarta).
 3. Simpan. Jalankan fungsi **`setupSemua`** (ada di `04_EmailPengingat.gs`).
    - Saat pertama kali akan diminta **Authorize** — izinkan (akses Spreadsheet, Forms, kirim email).
-   - Fungsi ini: membuat Form, memasang trigger submit, dan memasang trigger email.
+   - Fungsi ini: membuat Form, memasang trigger submit, trigger email, **dan trigger health-check (tgl 8)**.
 4. Lihat **Executions / Logs** untuk mengambil **URL Form** (atau jalankan `getUrlForm`).
    Bagikan URL itu ke PIC.
 
-> Kalau mau jalan bertahap: `buatFormPengecekan` → `pasangTriggerFormSubmit` → `pasangTriggerEmailPengingat`.
+> Kalau mau jalan bertahap: `buatFormPengecekan` → `pasangTriggerFormSubmit` → `pasangTriggerEmailPengingat` → `pasangTriggerHealthCheck`.
+
+## Guard otomatis & pemeliharaan (agentic)
+
+Dua lapis menjaga data tetap sehat:
+
+1. **Guard Apps Script (di dalam Google):** `06_HealthCheck.gs` jalan tiap **tgl 8** — menulis status
+   ke sheet `Health` dan mengirim **email alert** ke PIC bila ada WARN/FAIL. Plus, `onFormSubmitHandler`
+   & arsip kini dibungkus `try/catch` yang mengirim email bila proses ganti-periode gagal.
+   Uji manual kapan saja: jalankan `jalankanHealthCheck`.
+2. **Agent Claude (di repo, folder `.claude/`):** perintah **`/maintain`** menjalankan diagnosa →
+   auto-fix error aman (pasang ulang formula kanonik) → minta konfirmasi untuk perbaikan berisiko.
+   Subagent: `amore-diagnosa` (read-only), `amore-perbaikan`, `amore-masterdata`, `amore-periode-rekap`,
+   `amore-appsscript`. Sumber kebenaran formula: `.claude/amore/formula-kanonik.md`.
+   Alur biasa: email alert tgl 8 masuk → buka sesi → ketik `/maintain` → ikuti.
 
 ## Uji cepat
 
 - **Form "Tidak"** → submit → `Data Mentah!B1/C1` tidak berubah.
 - **Form "Ya", Bulan=10, Tahun=2025** → submit → `B1=10`, `C1=2025`, `Data Mentah` & Dashboard berganti ke Okt 2025.
 - **Email**: jalankan `kirimEmailPengingat` manual sekali → cek inbox PIC.
+- **Health check**: jalankan `jalankanHealthCheck` manual → cek sheet `Health` muncul & terisi status; bila ada WARN/FAIL, cek email alert masuk.
 
 ## Catatan
 

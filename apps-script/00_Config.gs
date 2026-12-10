@@ -24,6 +24,14 @@ var EMAIL_PIC   = 'dewangga.wicaksono@astra-honda.com';
 var JAM_KIRIM   = 8;    // 08:00 waktu proyek (set timeZone = Asia/Jakarta di appsscript.json)
 var TANGGAL_KIRIM = 6;  // tiap tanggal 6
 
+// ===== HEALTH CHECK (guard otomatis) =====
+var SHEET_HEALTH       = 'Health';   // sheet laporan status (dibuat otomatis bila belum ada)
+var TANGGAL_HEALTHCHECK = 8;         // audit tiap tanggal 8
+var JAM_HEALTHCHECK     = 7;         // sekitar 07:00 WIB (2 hari setelah email reminder tgl 6)
+var EMAIL_ALERT         = EMAIL_PIC; // tujuan email alert bila ada masalah (bisa diganti)
+var SHEET_REKAP         = 'Rekap Result All MD';
+var SHEET_DASHBOARD     = 'Dashboard';
+
 // ===== FORM =====
 var JUDUL_FORM = 'Pengecekan Periode Dashboard AMORE';
 var TAHUN_MIN  = 2024;
