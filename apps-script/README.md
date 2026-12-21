@@ -9,6 +9,12 @@ Rancangan lengkap ada di `../docs/superpowers/specs/2026-12-09-import-data-amore
 ## Alur data
 
 ```
+Form "Tinjau Ulang Video LCR"  --syncAppealLCR.gs (update in-place)-->  FMA & GKA
+                                                      |  QUERY
+                                                      v
+                                        Master "Master Combine"
+                                                      |  syncMasterToDataMentahAll.gs (UPSERT: append + update)
+                                                      v
 AHM 'Data Mentah All'  --IMPORTRANGE A:L-->  MD 'Data Mentah All'  (+ kolom turunan M/N/O/P)
                                                       |
                                    FILTER: Bulan Claim = B1  &  Tahun Claim = C1
@@ -44,6 +50,14 @@ AHM 'Data Mentah All'  --IMPORTRANGE A:L-->  MD 'Data Mentah All'  (+ kolom turu
 | `04_EmailPengingat.gs` | Email pengingat tiap tgl 6, 08:00 WIB + fungsi `setupSemua()`. |
 | `05_ArsipRekap.gs` | `arsipkanDashboardKeRekap()`: bekukan achievement bulan berjalan dari `Dashboard` → `Rekap Result All MD` (per section & MD) sebagai angka statik. |
 | `06_HealthCheck.gs` | **Guard otomatis.** `jalankanHealthCheck()` memeriksa IMPORTRANGE, kolom turunan, Region, FILTER, Dashboard, Rekap, & trigger → tulis sheet `Health` + email alert bila WARN/FAIL. Trigger bulanan tiap **tgl 8** via `pasangTriggerHealthCheck()`. |
+| `for-AHM/syncMasterToDataMentahAll.gs` | **Berjalan di project _For AHM_, bukan MD.** `syncMasterCombineToDataMentahAll()`: sinkron `Master Combine` → AHM `Data Mentah All` secara **UPSERT** (append baris baru + **update** baris lama yang nilai prosesnya berubah, mis. karena hasil banding LCR). Trigger tiap 5 menit via `createSyncMasterTrigger()`. |
+
+> **Catatan hulu (sisi For AHM):** `Data Mentah All` di AHM diisi dari `Master Combine` (hasil query
+> sheet **FMA** & **GKA**), yang nilainya di-update oleh `syncAppealLCR.gs` (repo `appscript`) saat ada
+> banding. Karena banding menimpa baris lama **tanpa mengubah Timestamp/No. Rangka**, sinkron ke AHM
+> harus **UPSERT** — kalau hanya *append*, revisi banding tidak pernah turun ke dashboard. File
+> `for-AHM/syncMasterToDataMentahAll.gs` ini ditempel di project Apps Script spreadsheet **For AHM**
+> (bukan MD).
 
 ## Cara pasang (sekali)
 
